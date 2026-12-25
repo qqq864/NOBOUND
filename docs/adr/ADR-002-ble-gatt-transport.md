@@ -67,7 +67,9 @@ Design:
   exist yet): peripheral-mode support per chipset; negotiated MTU;
   GATT 133 frequency; simultaneous-connection race behavior;
   screen-off scan/connect behavior per Android version and OEM ROM;
-  range and throughput; power consumption; 2.4 GHz Wi-Fi coexistence.
+  range and throughput; power consumption; 2.4 GHz Wi-Fi coexistence;
+  whether Android 12+ `neverForLocation` scan filtering ever removes
+  NOBOUND's custom advertisements from scan results (see ADR-005).
   If two Android 10 devices cannot sustain foreground bidirectional
   transfer, this decision is re-opened.
 - **Not in V0.1**: Wi-Fi Direct, Mesh, Nearby Connections, L2CAP CoC,

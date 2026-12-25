@@ -5,9 +5,9 @@
 
 ## Context
 
-The original architecture note said "background work via WorkManager;
-do not rely on persistent background services." That directly
-conflicts with BLE: scanning, advertising, and GATT connections need
+The original architecture note assigned all background work to
+WorkManager and ruled out persistent background services. That
+directly conflicts with BLE: scanning, advertising, and GATT connections need
 a living process for the duration of a session. WorkManager cannot
 provide one — periodic work has a 15-minute minimum interval, timing
 is system-chosen, and execution is time-bounded. Conversely, an
@@ -53,7 +53,18 @@ Rules:
   consequences on newer versions, so the manifest declaration is
   finalized from M1a measurements.
 - **API 31**: runtime `BLUETOOTH_SCAN` (declared with
-  `neverForLocation`), `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`;
+  `neverForLocation`), `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`.
+  `neverForLocation` limitation: with this flag, Android filters some
+  BLE beacon advertisements (known cases include iBeacon- and
+  Eddystone-format packets) out of scan results, because those are
+  the advertisements most usable for positioning. NOBOUND's custom
+  service advertisement is not a beacon format, but whether it is
+  ever filtered — on any Android version or OEM ROM — is **to
+  validate** in the M1a spike (scan for NOBOUND advertisements with
+  and without the flag on the device matrix). Until measured, no
+  claim is made that discovery is unaffected; if filtering is
+  observed, the fallback is dropping `neverForLocation` and
+  accepting the location-permission requirement on API 31+.
   legacy permissions capped at `maxSdkVersion="30"`. Foreground
   services generally cannot be started from the background, so nearby
   mode starts from foreground UI.
@@ -83,6 +94,7 @@ stopped) rather than pretend to be running.
 - **To validate**: API 29–30 screen-off scanning without background
   location; whether the `location` FGS type is needed on API 29–30;
   OEM kill behavior and restart UX; idle auto-off interval; power
-  consumption of a nearby session.
+  consumption of a nearby session; impact of `neverForLocation` scan
+  filtering on discovery of NOBOUND's custom advertisements (M1a).
 - **Not in V0.1**: always-on discovery, boot autostart, background
   BLE start by WorkManager, companion-device-manager association.

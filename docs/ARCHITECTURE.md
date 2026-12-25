@@ -59,7 +59,8 @@
 
 ## Modules (Gradle)
 
-See [ADR-001](adr/ADR-001-android-architecture-and-modules.md) for the
+The project is split into **15 Gradle modules**. See
+[ADR-001](adr/ADR-001-android-architecture-and-modules.md) for the
 module list and dependency rules. In short: `:core:protocol` and
 `:delivery` are pure JVM and heavily tested; feature modules must not
 depend on `:transport:ble`; `:delivery` depends only on
@@ -85,8 +86,11 @@ transport itself; the message envelope reserves version/final-recipient
 
 **To validate** (no device results exist yet): peripheral advertising
 support per chipset, negotiated MTU per device, GATT error 133
-frequency, OEM background-kill behavior, screen-off behavior, and
-power consumption. A BLE feasibility spike (milestone M1a in
+frequency, OEM background-kill behavior, screen-off behavior, power
+consumption, and whether the Android 12+ `neverForLocation` scan
+filtering (below) affects discovery of NOBOUND's own custom
+advertisements — this is an explicit M1a measurement item, and no
+claim of "no impact" is made before it is measured. A BLE feasibility spike (milestone M1a in
 [ROADMAP.md](ROADMAP.md)) must produce a measured device matrix before
 the transport is treated as viable.
 
@@ -154,7 +158,7 @@ current API level; behavior differences that affect V0.1:
 | API | What changes for NOBOUND |
 | --- | --- |
 | 29–30 (Android 10–11) | BLE scanning requires runtime `ACCESS_FINE_LOCATION` **and** device location services switched on; legacy `BLUETOOTH` / `BLUETOOTH_ADMIN` permissions. Whether a foreground service can keep scanning with the screen off without `ACCESS_BACKGROUND_LOCATION` is **to validate**. V0.1 does not request `ACCESS_BACKGROUND_LOCATION`. |
-| 31 (Android 12) | New runtime permissions `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`; legacy Bluetooth/location permissions capped with `maxSdkVersion="30"`. `BLUETOOTH_SCAN` declared with `neverForLocation` since scan results are never used to derive location. Foreground services generally cannot be started from the background — nearby mode starts from foreground UI. |
+| 31 (Android 12) | New runtime permissions `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `BLUETOOTH_ADVERTISE`; legacy Bluetooth/location permissions capped with `maxSdkVersion="30"`. `BLUETOOTH_SCAN` declared with `neverForLocation` since scan results are never used to derive location. Caveat: with `neverForLocation`, Android filters some BLE beacon advertisements (known cases include iBeacon- and Eddystone-format packets) out of scan results. NOBOUND advertises a custom service, not a beacon format, but whether its advertisements are ever filtered on any Android version/OEM ROM is **to validate** in M1a; it is not assumed to be unaffected. Foreground services generally cannot be started from the background — nearby mode starts from foreground UI. |
 | 32 (Android 12L) | No new Bluetooth/notification permission relevant to V0.1; API 31 rules apply. |
 | 33 (Android 13) | `POST_NOTIFICATIONS` runtime permission for notifications (including the foreground-service notification visibility and backlog reminders). Denial does not block starting the foreground service, but the notification may be hidden, so the app must request it and explain why. |
 | 34 (Android 14) | Every foreground service must declare a type in the manifest and the matching permission. Nearby mode uses type `connectedDevice` + `FOREGROUND_SERVICE_CONNECTED_DEVICE`, and at least one granted Bluetooth runtime permission is a start prerequisite. |
@@ -167,15 +171,12 @@ messages, so no storage permission is requested.
 
 ## Background execution
 
-The previous blanket rule ("background work via WorkManager; do not
-rely on persistent background services") is **replaced**: a BLE session
-needs a living process, and WorkManager (minimum periodic interval,
-system-chosen timing, execution limits) cannot host one. The rule is
-now: the only long-running component allowed is a user-started,
-user-visible, user-stoppable `connectedDevice` foreground service that
-runs only during a nearby session. WorkManager handles maintenance
-only and must never start BLE silently in the background. Details:
-[ADR-005](adr/ADR-005-foreground-service-and-workmanager.md).
+One rule, stated once here and decided in
+[ADR-005](adr/ADR-005-foreground-service-and-workmanager.md): the only
+long-running component allowed is a user-started, user-visible,
+user-stoppable `connectedDevice` foreground service that runs only
+during a nearby session. WorkManager handles maintenance only and must
+never start BLE silently in the background.
 
 ## Testing stance
 

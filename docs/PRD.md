@@ -88,17 +88,16 @@ calls, public channels, cross-platform clients.
   a known contact must warn the user.
 - Private keys never stored in plaintext (Keystore-wrapped).
 
-## 8. Former open questions — disposition
+## 8. Decision records
 
-The previous draft listed identity, transport, synchronization, and
-encryption as open questions. They are prerequisites for V0.1, not
-things to explore during feature work, and are now decided or scoped
-in ADRs:
+Sections 4–7 above are the single authoritative description of V0.1
+scope and requirements. The reasoning behind them is recorded in the
+ADRs; if this PRD and an ADR ever disagree, that is a documentation
+bug to fix, not two competing scopes.
 
-- Identity/contact model → [ADR-003](adr/ADR-003-identity-and-contact-verification.md) (decided; details to validate).
-- Transport → [ADR-002](adr/ADR-002-ble-gatt-transport.md) (BLE decided for V0.1; viability to validate by spike).
-- Encryption protocol → [ADR-004](adr/ADR-004-noise-protocol-and-library-selection.md) (Noise decided; library not yet selected).
-- Synchronization/conflict handling → removed: not applicable to
-  append-only one-to-one messages in V0.1.
-- Background execution → [ADR-005](adr/ADR-005-foreground-service-and-workmanager.md) (decided; Android 10 screen-off scanning to validate).
-- Delivery/ACK/outbox → [ADR-006](adr/ADR-006-message-delivery-ack-outbox.md) (decided; parameters to tune from measurements).
+- [ADR-001](adr/ADR-001-android-architecture-and-modules.md) — architecture and modules
+- [ADR-002](adr/ADR-002-ble-gatt-transport.md) — BLE GATT transport
+- [ADR-003](adr/ADR-003-identity-and-contact-verification.md) — identity and contact verification
+- [ADR-004](adr/ADR-004-noise-protocol-and-library-selection.md) — Noise protocol and library selection
+- [ADR-005](adr/ADR-005-foreground-service-and-workmanager.md) — foreground service and WorkManager
+- [ADR-006](adr/ADR-006-message-delivery-ack-outbox.md) — delivery, ACK, and outbox

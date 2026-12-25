@@ -38,6 +38,8 @@ V0.1 has no automatic transport selection.
 
 ## Modules (Gradle)
 
+The project is split into **15 modules**:
+
 | Module | Responsibility | Android-dependent |
 | --- | --- | --- |
 | `:app` | Application, navigation, DI wiring | Yes |
@@ -51,7 +53,8 @@ V0.1 has no automatic transport selection.
 | `:transport:fake` | In-memory link with injectable loss/duplication/reordering/drops | No |
 | `:service:nearby` | Foreground service wiring transport + session + delivery | Yes |
 | `:feature:contacts` | QR display/scan, safety-number check | Yes |
-| `:feature:conversations`, `:feature:chat` | Conversation list, chat UI | Yes |
+| `:feature:conversations` | Conversation list UI | Yes |
+| `:feature:chat` | Chat UI | Yes |
 | `:feature:diagnostics` | Link log, test-report export | Yes |
 | `:core:ui` | Theme (incl. dark mode), shared components | Yes |
 

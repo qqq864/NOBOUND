@@ -5,9 +5,9 @@
 
 ## Context
 
-The original PRD states (`queued / sending / sent / failed`) were
-ambiguous: "sent" could mean "written to the BLE buffer" or "received
-by the peer", and users care about the latter. There were also no
+The original PRD state set included an ambiguous "sent" state: it
+could mean "written to the BLE buffer" or "received by the peer", and
+users care about the latter. There were also no
 receiver states, no crash-recovery rule, no backoff/expiry policy,
 and deduplication by bare message ID without sender binding.
 
